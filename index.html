@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' https://cdn.modrinth.com https://textures.minecraft.net data:; connect-src https://piston-meta.mojang.com https://meta.fabricmc.net https://api.modrinth.com https://cdn.modrinth.com https://api.mojang.com https://sessionserver.mojang.com https://textures.minecraft.net;" />
+  <title>Hypex Launcher</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark"><span>H</span></div><div><strong>HYPEX</strong><small>MINECRAFT LAUNCHER</small></div></div>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span>Übersicht</button>
+        <button class="nav-item" data-page="profiles"><span class="nav-icon">▦</span>Instanzen</button>
+        <button class="nav-item" data-page="skin"><span class="nav-icon">◩</span>Skin-Studio</button>
+        <button class="nav-item" data-page="server"><span class="nav-icon">▤</span>Server-Manager</button>
+        <button class="nav-item" data-page="textures"><span class="nav-icon">▧</span>Texture Pack Studio</button>
+        <button class="nav-item" data-page="admin" id="adminNavItem" hidden><span class="nav-icon">♛</span>Admin-Center</button>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Einstellungen</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="mini-card"><div class="mini-glow"></div><span class="mini-kicker">HYPEX LAB</span><strong>Dein Setup.<br/>Dein Spiel.</strong><p>Instanzen, Mods, Ressourcenpakete und Shader an einem Ort.</p></div>
+        <div class="side-foot"><span class="online-dot"></span>Launcher lokal bereit</div>
+        <div class="side-version" id="appVersionLabel">HYPEX · BUILD 0.4.3</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><div class="eyebrow" id="breadcrumb">WORKSPACE / ÜBERSICHT</div><h1 id="page-title">Guten Tag, Spieler.</h1></div>
+        <div class="top-actions"><div class="presence-pill" id="presencePill" title="Online-Zahl benötigt eine gemeinsame Server-Adresse"><span class="online-dot" id="presenceDot"></span><span id="presenceCount">Hypex online: –</span></div><div class="status-pill"><span class="online-dot"></span>System bereit</div><button class="account-chip" id="accountButton"><span class="avatar" id="avatar">?</span><span id="accountName">Nicht angemeldet</span><span class="chevron">⌄</span></button></div>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="hero-panel">
+          <div class="hero-art"><div class="ring ring-one"></div><div class="ring ring-two"></div><div class="pixel-cube cube-a"></div><div class="pixel-cube cube-b"></div><div class="hero-orb"></div><div class="hero-spark spark-a"></div><div class="hero-spark spark-b"></div></div>
+          <div class="hero-copy"><span class="pill-label">MINECRAFT JAVA · DEIN LAUNCHER</span><h2>Ready when<br/><em>you are.</em></h2><p>Wähle deine Instanz, verwalte deine Inhalte und starte direkt in deine nächste Runde.</p><div class="hero-buttons"><button class="primary-btn" id="playButton"><span>▶</span>Installieren & Spielen</button><button class="secondary-btn" id="manageButton">Instanzen verwalten <span>↗</span></button></div></div>
+          <div class="hero-footer"><span><i class="tiny-dot cyan"></i>Eigene Instanzen</span><span><i class="tiny-dot purple"></i>Fabric-ready</span><span><i class="tiny-dot green"></i>Microsoft-Konto</span></div>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow">DEIN SETUP</span><h2>Quick launch</h2></div><button class="text-btn" data-open-page="profiles">Alle Instanzen <span>→</span></button></div>
+        <div class="launch-grid">
+          <div class="panel active-profile-panel">
+            <div class="panel-top"><span class="panel-label">AUSGEWÄHLTE INSTANZ</span><span class="profile-state"><i class="tiny-dot green"></i>Bereit</span></div>
+            <div class="profile-main"><div class="profile-icon">▦</div><div><h3 id="homeProfileName">PvP Fabric</h3><p id="homeProfileMeta">Minecraft · Fabric</p></div></div>
+            <label class="field-label" for="homeProfileSelect">Instanz auswählen</label><select class="select-control" id="homeProfileSelect"></select>
+            <div class="profile-stats"><div><small>SPIELVERSION</small><strong id="homeVersion">Wird geladen</strong></div><div><small>MOD-LOADER</small><strong id="homeLoader">Fabric</strong></div><div><small>RAM-LIMIT</small><strong id="homeRam">4 GB</strong></div></div>
+          </div>
+          <div class="panel tips-panel"><div class="tips-header"><span class="tip-icon">✦</span><div><span class="panel-label">HYPEX TIPP</span><h3>Getrennte Setups</h3></div><span class="tip-tag">HYPEX LAB</span></div><p id="tipText">Erstelle für jedes Spielziel eine eigene Instanz. So bleiben Mods und Einstellungen übersichtlich getrennt.</p><div class="tip-line"></div><div class="tip-bottom"><span>PERFORMANCE · ORGANISATION</span><span>01 / 04</span></div></div>
+        </div>
+
+        <div class="panel bedrock-panel">
+          <div class="bedrock-copy">
+            <span class="panel-label">ZWEITE EDITION · WINDOWS</span>
+            <h3>Minecraft Bedrock</h3>
+            <p>Starte die offizielle Minecraft-for-Windows-App direkt aus Hypex. Bedrock bleibt getrennt von deinen Java-Instanzen und verwendet die Anmeldung der offiziellen Xbox-/Microsoft-App.</p>
+            <div class="bedrock-note">Voraussetzung: Minecraft for Windows ist installiert und für dein Microsoft-Konto freigeschaltet.</div>
+          </div>
+          <div class="bedrock-action"><span class="bedrock-mark">▣</span><button class="primary-btn" id="bedrockLaunchButton">Bedrock starten <span>↗</span></button><small>Öffnet die offizielle App</small></div>
+        </div>
+
+        <div class="section-heading compact"><div><span class="eyebrow">AUF EINEN BLICK</span><h2>Launcher-Status</h2></div></div>
+        <div class="info-grid"><div class="info-card"><span class="info-icon">▦</span><div><small>DEINE INSTANZEN</small><strong id="profileCount">2</strong></div><span class="info-caption">gespeichert</span></div><div class="info-card"><span class="info-icon">▧</span><div><small>INSTALLIERTE INHALTE</small><strong id="modCount">–</strong></div><span class="info-caption">im aktiven Bereich</span></div><div class="info-card"><span class="info-icon">◉</span><div><small>MICROSOFT-KONTO</small><strong id="accountStatus">Nicht verbunden</strong></div><span class="info-caption">offizielle Anmeldung</span></div></div>
+      </section>
+
+      <section class="page" id="page-profiles">
+        <div class="page-intro instance-list-intro">
+          <div><span class="eyebrow">DEINE MINECRAFT-WELTEN</span><h2>Instanzen</h2><p>Jede Instanz hat ihre eigene Minecraft-Version, ihren Loader und ihre eigenen Mods. Öffne eine Instanz, um alles an einem Ort zu verwalten.</p></div>
+          <div class="instance-list-count"><strong id="profilesBadge">0</strong><span>Instanzen</span></div>
+        </div>
+        <div class="instance-manager-layout">
+          <div class="panel instance-list-panel">
+            <div class="panel-heading"><div><span class="panel-label">DEINE SETUPS</span><h3>Gespeicherte Instanzen</h3></div><span class="count-badge" id="profileCountPanel">0</span></div>
+            <div id="profileList" class="instance-grid"><div class="empty-state">Noch keine Instanzen vorhanden. Erstelle rechts deine erste Instanz.</div></div>
+          </div>
+          <div class="panel create-panel instance-create-panel">
+            <div class="panel-heading"><div><span class="panel-label">NEUES SETUP</span><h3>Instanz erstellen</h3></div><span class="new-badge">NEU</span></div>
+            <label class="field-label" for="newProfileName">Name deiner Instanz</label><input id="newProfileName" class="text-input" maxlength="32" placeholder="z. B. Hypex PvP" />
+            <label class="field-label" for="newGameVersion">Minecraft-Version</label><select id="newGameVersion" class="select-control"><option>Versionen werden geladen …</option></select>
+            <label class="field-label" for="newLoader">Mod-Loader</label><select id="newLoader" class="select-control"><option value="fabric">Fabric – empfohlen für Mods</option><option value="vanilla">Vanilla – ohne Mods</option></select>
+            <label class="field-label" for="newPreset">Profil</label><select id="newPreset" class="select-control"><option>PvP</option><option>SMP</option><option>Practice</option><option>Eigene Konfiguration</option></select>
+            <button class="primary-btn full-btn" id="createProfileButton">＋ Instanz erstellen</button>
+            <p class="muted-note">Nach dem Erstellen öffnet Hypex direkt die Instanz. Dort kannst du Mods suchen, installieren und wieder entfernen.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-instance">
+        <div class="instance-detail-hero panel">
+          <div class="instance-detail-heading">
+            <button class="back-btn" id="backToInstances">← Alle Instanzen</button>
+            <div class="instance-detail-title-row"><div class="instance-detail-icon">▦</div><div><span class="eyebrow">DEINE INSTANZ</span><h2 id="instanceDetailName">Instanz</h2><p id="instanceDetailMeta">Minecraft wird geladen …</p></div></div>
+            <div class="instance-detail-tags"><span class="detail-tag" id="instanceDetailVersion">Minecraft –</span><span class="detail-tag purple-tag" id="instanceDetailLoader">Fabric</span><span class="detail-tag" id="instanceDetailPreset">PvP</span></div>
+          </div>
+          <div class="instance-detail-actions"><button class="secondary-btn" id="openInstanceFolder">Instanzordner öffnen</button><button class="primary-btn" id="instanceLaunchButton">▶ Minecraft starten</button></div>
+        </div>
+        <div class="instance-content-heading"><div><span class="eyebrow" id="contentIntroLabel">MODRINTH · DIREKT IN DIESER INSTANZ</span><h2 id="contentIntroTitle">Mods hinzufügen</h2><p id="contentIntroText">Suche passende Mods und installiere sie mit einem Klick in diese Instanz.</p></div><span class="instance-content-source">Modrinth</span></div>
+        <div class="panel mod-search-panel instance-mod-search-panel">
+          <div class="content-toolbar"><div class="content-type-field"><label class="field-label" for="contentTypeSelect">Inhaltstyp</label><select id="contentTypeSelect" class="select-control"><option value="mod">Mods</option><option value="resourcepack">Ressourcenpakete</option><option value="shader">Shader</option></select></div><button class="secondary-btn upload-btn" id="uploadContentButton">＋ Eigene Datei hinzufügen</button></div>
+          <div class="mod-search-row"><div class="search-wrap"><span>⌕</span><input id="modSearch" class="text-input" placeholder="Mods suchen … z. B. Sodium, Zoomify" /></div><button class="primary-btn" id="searchModsButton">Suchen</button></div>
+          <div class="mod-filter-row"><span class="filter-chip active" id="contentTypeChip">Mods</span><span class="filter-chip" id="modVersionChip">Version wird geladen</span><span class="filter-note">Nur passende Versionen</span></div>
+          <p class="instance-mod-hint" id="instanceModHint">Mods werden direkt im Mods-Ordner dieser Instanz gespeichert.</p>
+        </div>
+        <div class="mods-layout instance-mods-layout">
+          <div><div class="section-heading small-heading"><div><span class="eyebrow">MODRINTH-KATALOG</span><h3>Entdecken</h3></div></div><div id="modResults" class="mod-results"><div class="empty-state">Gib einen Suchbegriff ein, um passende Projekte zu finden.</div></div></div>
+          <div><div class="section-heading small-heading"><div><span class="eyebrow">DIESE INSTANZ</span><h3 id="installedHeading">Installierte Mods</h3></div><button class="icon-btn" id="refreshInstalledButton" title="Liste aktualisieren">↻</button></div><div class="panel installed-panel"><div id="installedMods" class="installed-list"><div class="empty-state">Noch keine Inhalte installiert.</div></div></div></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-skin">
+        <div class="page-intro"><span class="eyebrow">MINECRAFT · PERSONALISIERUNG</span><h2>Skin-Studio</h2><p>Suche Minecraft-Spieler, lade Skins und bearbeite einzelne Pixel. Deine Änderungen kannst du als PNG exportieren.</p></div>
+        <div class="panel skin-search-panel">
+          <label class="field-label" for="skinPlayerSearch">Minecraft-Spielername</label>
+          <div class="mod-search-row"><div class="search-wrap"><span>⌕</span><input id="skinPlayerSearch" class="text-input" maxlength="16" placeholder="Spielernamen eingeben …" /></div><button class="primary-btn" id="skinSearchButton">Skin suchen</button></div>
+          <div class="skin-search-meta" id="skinSearchStatus">Du kannst auch eine eigene PNG-Skin-Datei importieren.</div>
+        </div>
+        <div class="skin-studio-grid">
+          <div class="panel skin-preview-panel"><div class="panel-heading"><div><span class="panel-label">VORSCHAU</span><h3 id="skinPreviewName">Dein Skin</h3></div><span class="count-badge">64 × 64</span></div><div class="skin-preview-stage"><canvas id="skinPreviewCanvas" width="256" height="256" aria-label="Vergrößerte Skin-Vorschau"></canvas></div><div class="skin-actions"><label class="secondary-btn skin-file-label" for="skinFileInput">PNG importieren</label><input id="skinFileInput" type="file" accept="image/png" hidden /><button class="secondary-btn" id="skinDownloadButton">PNG herunterladen</button><button class="primary-btn" id="skinApplyButton">In Minecraft übernehmen</button></div><p class="muted-note">Die Minecraft-Skin-Seite öffnet sich zum Übernehmen. Hypex lädt den Skin nicht ohne deine offizielle Konto-Bestätigung hoch.</p></div>
+          <div class="panel skin-editor-panel"><div class="panel-heading"><div><span class="panel-label">PIXEL-EDITOR</span><h3>Skin bearbeiten</h3></div><button class="small-action" id="skinResetButton">Zurücksetzen</button></div><div class="skin-editor-wrap"><canvas id="skinEditorCanvas" width="64" height="64" aria-label="Pixel-Skin-Editor"></canvas></div><div class="skin-tools"><div><label class="field-label" for="skinColor">Farbe</label><input id="skinColor" type="color" value="#8b6cff" /></div><div><label class="field-label" for="skinBrush">Pinselgröße</label><select id="skinBrush" class="select-control"><option value="1">1 Pixel</option><option value="2">2 × 2 Pixel</option><option value="3">3 × 3 Pixel</option></select></div><button class="secondary-btn" id="skinEraserButton">Radierer</button></div><p class="muted-note">Klicke oder ziehe über das Raster, um Pixel zu bemalen. Das klassische Minecraft-Skin-Format ist 64 × 64 Pixel.</p></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-textures">
+        <div class="page-intro"><span class="eyebrow">MINECRAFT · TEXTURE DESIGN</span><h2>Texture Pack Studio</h2><p>Importiere PNG-Texturen oder starte mit einer leeren Textur. Bearbeite einzelne Pixel und sammle mehrere Dateien in deinem eigenen Ressourcenpaket.</p></div>
+        <div class="texture-studio-layout">
+          <div class="panel texture-editor-panel">
+            <div class="panel-heading"><div><span class="panel-label">DEIN TEXTURE PACK</span><h3>Pixel-Editor</h3></div><span class="count-badge" id="textureSizeBadge">Keine Textur</span></div>
+            <label class="field-label" for="texturePackName">Name des Texture Packs</label>
+            <input id="texturePackName" class="text-input" maxlength="40" value="Mein Hypex Texture Pack" placeholder="z. B. Hypex Purple Pack" />
+            <div class="texture-import-row">
+              <button class="secondary-btn" id="newTextureButton">＋ Neue 16×16 Textur</button>
+              <label class="secondary-btn texture-file-label" for="textureFileInput">PNG importieren</label>
+              <input id="textureFileInput" type="file" accept="image/png" hidden />
+            </div>
+            <div class="texture-editor-wrap" id="textureCanvasWrap">
+              <canvas id="textureCanvas" width="16" height="16" aria-label="Pixel-Editor für Minecraft-Texturen"></canvas>
+              <div class="texture-empty-hint" id="textureEmptyHint">Erstelle eine neue Textur oder importiere eine PNG-Datei.</div>
+            </div>
+            <div class="texture-meta-grid">
+              <div><label class="field-label" for="textureCategory">Minecraft-Texturtyp</label><select id="textureCategory" class="select-control"><option value="block">Block-Textur</option><option value="item">Item-Textur</option><option value="entity">Entität</option><option value="gui">Oberfläche / GUI</option><option value="environment">Umgebung</option><option value="misc">Sonstige Textur</option></select></div>
+              <div><label class="field-label" for="textureFilename">Dateiname</label><input id="textureFilename" class="text-input" maxlength="48" placeholder="z. B. stone" /></div>
+            </div>
+            <div class="texture-tools">
+              <div><label class="field-label" for="textureColor">Farbe</label><input id="textureColor" type="color" value="#8b6cff" /></div>
+              <div><label class="field-label" for="textureBrush">Pinselgröße</label><select id="textureBrush" class="select-control"><option value="1">1 Pixel</option><option value="2">2 × 2 Pixel</option><option value="3">3 × 3 Pixel</option><option value="4">4 × 4 Pixel</option></select></div>
+              <button class="secondary-btn" id="textureEraserButton">Radierer</button>
+              <button class="secondary-btn" id="textureResetButton">Zurücksetzen</button>
+            </div>
+            <div class="texture-bottom-actions">
+              <button class="secondary-btn" id="textureDownloadPngButton">Aktuelle PNG speichern</button>
+              <button class="primary-btn" id="textureAddButton">＋ Textur zur Packung hinzufügen</button>
+            </div>
+            <p class="muted-note" id="textureEditorStatus">Texturen werden als PNG bearbeitet. Transparente Pixel bleiben erhalten. Unterstützt werden Bildgrößen bis 512 × 512 Pixel.</p>
+          </div>
+          <aside class="panel texture-pack-panel">
+            <div class="panel-heading"><div><span class="panel-label">MINECRAFT-VORLAGEN</span><h3>Item oder Block auswählen</h3></div><span class="count-badge">KATALOG</span></div>
+            <p class="muted-note">Suche ein Minecraft-Objekt aus und klicke darauf. Hypex legt direkt eine passende 16×16-Zeichenfläche an – du brauchst kein eigenes Bild.</p>
+            <input id="textureCatalogSearch" class="text-input" type="search" placeholder="Items und Blöcke suchen …" aria-label="Minecraft-Items und Blöcke suchen" />
+            <div id="textureCatalogList" class="texture-catalog-list"></div>
+            <div class="panel-heading texture-pack-subheading"><div><span class="panel-label">PACK-INHALT</span><h3>Deine Texturen</h3></div><span class="count-badge" id="textureAssetCount">0</span></div>
+            <div id="textureAssetList" class="texture-asset-list"><div class="empty-state">Noch keine Texturen hinzugefügt.</div></div>
+            <div class="texture-pack-actions">
+              <button class="secondary-btn full-btn" id="saveTexturePackButton">Pack speichern</button>
+              <button class="primary-btn full-btn" id="installTexturePackButton">In Minecraft installieren</button>
+            </div>
+            <div class="texture-install-note"><strong>So funktioniert es</strong><p>„Pack speichern“ merkt sich dein Projekt in Hypex. „In Minecraft installieren“ legt den Ressourcenpaket-Ordner in deiner ausgewählten Instanz ab. Anschließend kannst du ihn in Minecraft unter <b>Optionen → Ressourcenpakete</b> aktivieren.</p></div>
+          </aside>
+        </div>
+      </section>
+
+
+      <section class="page" id="page-server">
+        <div class="page-intro"><span class="eyebrow">HYPEX · SERVER VERWALTUNG</span><h2>Server-Manager</h2><p>Verwalte lokale Minecraft-Server an einem Ort. Diese Oberfläche ist vorbereitet; Server-Erstellung und Prozesssteuerung müssen noch mit dem lokalen Server-Backend verbunden und getestet werden.</p></div>
+        <div class="server-dashboard">
+          <div class="panel server-card server-main-card"><div class="server-card-head"><div><span class="panel-label">MEIN SERVER</span><h3>Hypex SMP</h3><p>Minecraft Java · Fabric · 1.21.11</p></div><span class="server-status"><i class="tiny-dot green"></i>Offline</span></div><div class="server-metrics"><div><small>SPIELER</small><strong>0 / 20</strong></div><div><small>ARBEITSSPEICHER</small><strong>4 GB</strong></div><div><small>PORT</small><strong>25565</strong></div></div><div class="server-controls"><button class="primary-btn" id="serverStartPrototype" type="button">▶ Server starten</button><button class="secondary-btn" id="serverStopPrototype" type="button" disabled>■ Stoppen</button><button class="secondary-btn" id="serverRestartPrototype" type="button" disabled>↻ Neustarten</button></div><p class="muted-note">Vorschau: Diese Bedienelemente starten noch keinen echten Server.</p></div>
+          <div class="panel server-console-panel"><div class="server-tabs"><strong>Konsole</strong><span>Spieler</span><span>Einstellungen</span></div><div class="server-console"><p>[HYPEX] Server-Verwaltung bereit.</p><p>[INFO] Noch kein lokaler Serverprozess verbunden.</p><p>[HINWEIS] Server laufen lokal nur, solange dein PC eingeschaltet ist.</p></div><div class="server-command-row"><input class="text-input" placeholder="Konsolenbefehl (noch nicht aktiv)" disabled/><button class="secondary-btn" disabled>Senden</button></div></div>
+          <div class="panel server-list-panel"><div class="panel-heading"><div><span class="panel-label">DEINE WELTEN</span><h3>Server</h3></div><button class="primary-btn" id="serverCreatePrototype" type="button">＋ Server erstellen</button></div><div class="server-list-item"><span class="server-list-icon">▦</span><div><strong>Hypex SMP</strong><small>1.21.11 · Fabric · Lokal</small></div><span class="server-status muted-status">Offline</span></div><div class="server-list-item"><span class="server-list-icon">◇</span><div><strong>Vanilla Test</strong><small>1.21.11 · Vanilla · Lokal</small></div><span class="server-status muted-status">Nicht eingerichtet</span></div></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-admin">
+        <div class="page-intro"><span class="eyebrow">HYPEX · VERWALTUNG</span><h2>Admin-Center</h2><p>Verwalte lokale Hypex-Rollen und Creator-Freigaben. Der Admin-Zugang wird in dieser Alpha an ein angemeldetes Minecraft-Konto gebunden, dessen Name mit einem kleingeschriebenen j beginnt.</p></div>
+        <div class="admin-grid">
+          <div class="panel admin-owner-panel"><div class="panel-heading"><div><span class="panel-label">DEIN ZUGRIFF</span><h3>Administrator</h3></div><span class="admin-badge">ADMIN</span></div><div class="admin-account-line"><span class="admin-crown">♛</span><div><strong id="adminAccountName">Nicht angemeldet</strong><small id="adminAccountUuid">Microsoft-Konto erforderlich</small></div></div><p class="muted-note">Die Admin-Prüfung verwendet den vom Microsoft-Login gelieferten Minecraft-Namen. Für einen späteren Online-Betrieb muss der Admin zusätzlich serverseitig über seine eindeutige Minecraft-UUID freigeschaltet werden.</p></div>
+          <div class="panel admin-role-panel"><div class="panel-heading"><div><span class="panel-label">BENUTZERRECHTE</span><h3>Rolle zuweisen</h3></div><span class="count-badge" id="adminRoleCount">0</span></div><label class="field-label" for="adminPlayerName">Minecraft-Spielername</label><input id="adminPlayerName" class="text-input" maxlength="16" placeholder="z. B. Spieler123"/><label class="field-label" for="adminRoleSelect">Rolle</label><select id="adminRoleSelect" class="select-control"><option value="player">Spieler</option><option value="creator">Creator</option><option value="supporter">Supporter</option><option value="admin">Admin</option></select><button class="primary-btn full-btn" id="adminSaveRoleButton">Rechte speichern</button><p class="muted-note">Rollen werden vorerst nur auf diesem PC gespeichert und sind noch nicht mit anderen Hypex-Installationen synchronisiert.</p></div>
+          <div class="panel admin-users-panel"><div class="panel-heading"><div><span class="panel-label">LOKALE BENUTZERLISTE</span><h3>Vergebene Rollen</h3></div></div><div id="adminRoleList" class="admin-role-list"><div class="empty-state">Noch keine zusätzlichen Rollen vergeben.</div></div></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-intro"><span class="eyebrow">PERSÖNLICHE KONFIGURATION</span><h2>Einstellungen</h2><p>Stimme Hypex auf deinen PC und deinen Stil ab.</p></div>
+        <div class="settings-grid"><div class="panel setting-panel"><div class="setting-title"><span class="setting-icon">◈</span><div><h3>Arbeitsspeicher</h3><p>Maximaler RAM für Minecraft. Hypex begrenzt die Auswahl passend zum PC.</p></div></div><label class="field-label" for="ramSelect">RAM-Limit</label><select id="ramSelect" class="select-control"><option value="1">1 GB</option><option value="2">2 GB</option><option value="3">3 GB</option><option value="4">4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="10">10 GB</option><option value="12">12 GB</option><option value="16">16 GB</option></select><p class="muted-note">Lass genug Arbeitsspeicher für Windows und andere Programme frei.</p></div>
+          <div class="panel setting-panel"><div class="setting-title"><span class="setting-icon">☼</span><div><h3>Design & Theme</h3><p>Wähle das Erscheinungsbild deines Launchers.</p></div></div><label class="theme-option"><input type="radio" name="theme" value="dark" checked /><span class="theme-preview dark-preview"></span><span><strong>Dark Space</strong><small>Dunkel und kontrastreich</small></span></label><label class="theme-option"><input type="radio" name="theme" value="purple"/><span class="theme-preview purple-preview"></span><span><strong>Midnight Violet</strong><small>Dunkel mit violettem Akzent</small></span></label><label class="theme-option"><input type="radio" name="theme" value="light"/><span class="theme-preview light-preview"></span><span><strong>Clean Light</strong><small>Helles Interface</small></span></label></div>
+          <div class="panel setting-panel account-settings"><div class="setting-title"><span class="setting-icon">◎</span><div><h3>Microsoft-Konto</h3><p>Verknüpfe dein echtes Minecraft Java Konto über das offizielle Microsoft-Anmeldefenster.</p></div></div><div class="account-detail" id="settingsAccount">Nicht angemeldet</div><button class="secondary-btn full-btn" id="settingsAccountButton">Mit Microsoft anmelden</button><p class="muted-note">Hypex fragt niemals dein Microsoft-Passwort direkt ab. Die Anmeldung läuft über das Microsoft-Fenster und lokal verschlüsselte Speicherung.</p></div>
+          <div class="panel setting-panel presence-settings"><div class="setting-title"><span class="setting-icon">◉</span><div><h3>Gemeinsamer Online-Zähler</h3><p>Trage die HTTPS-Adresse des Hypex-Präsenz-Servers ein, damit alle Launcher dieselbe Online-Zahl sehen.</p></div></div><label class="field-label" for="presenceServerUrl">Server-Adresse</label><input id="presenceServerUrl" class="text-input" type="url" placeholder="https://dein-hypex-server.example"/><button class="secondary-btn full-btn" id="savePresenceUrlButton">Server-Adresse speichern</button><div class="account-detail presence-detail" id="presenceSettingsStatus">Nicht verbunden – Online-Zähler noch nicht eingerichtet.</div><p class="muted-note">Der Quellcode für einen einfachen Präsenz-Server liegt im Ordner „presence-server“. Ohne einen gehosteten Server kann Hypex keine gemeinsame Live-Nutzerzahl anzeigen.</p></div>
+        </div>
+      </section>
+
+      <footer class="app-footer"><span>HYPEX LAUNCHER · BUILD 0.4.3</span><span>Minecraft Java & Bedrock · Nicht mit Mojang oder Microsoft verbunden</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="launch-overlay" id="launchOverlay" hidden><div class="launch-card"><div class="loader-orb"></div><span class="eyebrow">HYPEX IS GETTING READY</span><h3 id="launchMessage">Minecraft wird vorbereitet …</h3><div class="progress-track"><i id="launchProgress"></i></div><small id="launchHint">Beim ersten Start werden Minecraft-Dateien und Java geladen.</small><button class="text-btn" id="hideLaunchOverlay">Im Hintergrund weiterlaufen lassen</button></div></div>
+  <div class="update-overlay" id="updateOverlay" hidden><div class="update-card"><div class="update-mark">↻</div><span class="eyebrow">HYPEX UPDATE</span><h3 id="updateVersion">Neue Version geladen</h3><p class="update-description">Die Neuerungen dieser Version:</p><div class="update-notes" id="updateNotes">Verbesserungen und Fehlerbehebungen.</div><div class="update-actions"><button class="secondary-btn" id="laterUpdateButton">Später neu starten</button><button class="primary-btn" id="installUpdateButton">Jetzt neu starten</button></div><p class="muted-note">Wenn du „Später“ wählst, wird das Update beim nächsten Beenden von Hypex installiert.</p></div></div>
+  <script src="./renderer.js" type="module"></script>
+</body>
+</html>

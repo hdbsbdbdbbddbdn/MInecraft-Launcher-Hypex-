@@ -1,0 +1,45 @@
+name: Build Hypex Launcher
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Repository herunterladen
+        uses: actions/checkout@v4
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Abhängigkeiten installieren
+        run: npm install
+
+      - name: Quellcode prüfen
+        run: npm run check
+
+      - name: Launcher für GitHub Release erstellen und veröffentlichen
+        if: github.event_name == 'release'
+        run: npm run dist -- --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Manuellen Test-Build erstellen
+        if: github.event_name != 'release'
+        run: npm run dist -- --publish never
+
+      - name: Build-Dateien als Artifact speichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hypex-Launcher-Windows
+          path: release/*
+          if-no-files-found: error
+          retention-days: 14
