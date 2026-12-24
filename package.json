@@ -1,7 +1,8 @@
+
 {
   "name": "hypex-minecraft-launcher",
   "version": "0.4.4",
-  "description": "Hypex - Minecraft Java Launcher mit Neon-Redesign, Instanz-Detailseiten, korrigierter EML-Spielordner-Erkennung für Modrinth-Mods, Skin-Studio, Texture Pack Studio und Bedrock-Start",
+  "description": "Hypex - Minecraft Java Launcher mit Neon-Redesign, Instanz-Detailseiten, Modrinth-Mods, Skin-Studio, Texture Pack Studio und Bedrock-Start",
   "author": "Hypex",
   "license": "UNLICENSED",
   "type": "module",
@@ -10,6 +11,7 @@
     "dev": "electron .",
     "check": "node --check electron/main.js && node --check electron/preload.cjs && node --check src/renderer.js",
     "dist": "electron-builder --win nsis",
+    "release": "electron-builder --win nsis --publish always",
     "presence:dev": "node presence-server/server.mjs"
   },
   "dependencies": {
@@ -41,9 +43,7 @@
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
       ],
       "artifactName": "Hypex-Launcher-Setup-${version}-${arch}.${ext}"
@@ -61,7 +61,7 @@
       {
         "provider": "github",
         "owner": "hdbsbdbdbbddbdn",
-        "repo": "MInecraft-launcher-Hypex",
+        "repo": "MInecraft-Launcher-Hypex-",
         "releaseType": "release"
       }
     ],
