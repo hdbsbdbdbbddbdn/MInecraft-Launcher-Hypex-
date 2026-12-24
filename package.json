@@ -1,18 +1,17 @@
-
 {
   "name": "hypex-minecraft-launcher",
-  "version": "0.4.4",
-  "description": "Hypex - Minecraft Java Launcher mit Neon-Redesign, Instanz-Detailseiten, Modrinth-Mods, Skin-Studio, Texture Pack Studio und Bedrock-Start",
+  "version": "0.4.5",
+  "description": "Hypex Minecraft Launcher",
   "author": "Hypex",
   "license": "UNLICENSED",
   "type": "module",
-  "main": "electron/main.js",
+  "main": "main.js",
   "scripts": {
     "dev": "electron .",
-    "check": "node --check electron/main.js && node --check electron/preload.cjs && node --check src/renderer.js",
+    "check": "node --check main.js && node --check preload.cjs && node --check renderer.js",
     "dist": "electron-builder --win nsis",
     "release": "electron-builder --win nsis --publish always",
-    "presence:dev": "node presence-server/server.mjs"
+    "presence:dev": "node server.mjs"
   },
   "dependencies": {
     "electron-updater": "6.8.12",
@@ -28,18 +27,21 @@
     "asar": true,
     "compression": "maximum",
     "directories": {
-      "output": "release",
-      "buildResources": "assets"
+      "output": "release"
     },
     "files": [
-      "electron/**/*",
-      "src/**/*",
-      "assets/hypex.png",
+      "main.js",
+      "preload.cjs",
+      "index.html",
+      "renderer.js",
+      "styles.css",
+      "hypex.png",
+      "hypex.ico",
       "package.json",
       "!**/*.map"
     ],
     "win": {
-      "icon": "assets/hypex.ico",
+      "icon": "hypex.ico",
       "target": [
         {
           "target": "nsis",
