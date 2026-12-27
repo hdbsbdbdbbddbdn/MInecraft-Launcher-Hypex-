@@ -1,8 +1,7 @@
-
 {
   "name": "hypex-minecraft-launcher",
-  "version": "0.4.5",
-  "description": "Hypex - Minecraft Java Launcher mit Neon-Redesign, Instanz-Detailseiten, korrigierter EML-Spielordner-Erkennung für Modrinth-Mods, Skin-Studio, Texture Pack Studio und Bedrock-Start",
+  "version": "0.4.7",
+  "description": "Hypex Launcher 0.4.7 mit Server-Manager, Replay Studio, Medienbibliothek und Auto-Updates",
   "author": "Hypex",
   "license": "UNLICENSED",
   "type": "module",
@@ -12,7 +11,7 @@
     "check": "node --check electron/main.js && node --check electron/preload.cjs && node --check src/renderer.js",
     "dist": "electron-builder --win nsis",
     "release": "electron-builder --win nsis --publish always",
-    "presence:dev": "node presence-server/server.mjs"
+    "presence:dev": "node server.mjs"
   },
   "dependencies": {
     "electron-updater": "6.8.12",
@@ -36,6 +35,7 @@
       "src/**/*",
       "assets/hypex.png",
       "package.json",
+      "server.mjs",
       "!**/*.map"
     ],
     "win": {

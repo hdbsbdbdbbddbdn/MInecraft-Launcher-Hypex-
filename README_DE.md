@@ -1,4 +1,4 @@
-# Hypex Launcher 0.4.4
+# Hypex Launcher 0.4.7
 
 Windows-Minecraft-Java-Launcher auf Basis von Electron.
 
@@ -73,7 +73,7 @@ Wichtig: Das erste Release mit diesem Update-System kann von einer zuvor install
 
 - Admin-Center wird für ein angemeldetes Minecraft-Konto angezeigt, dessen verifizierter Name mit einem kleingeschriebenen `j` beginnt.
 - Im Admin-Center können lokale Rollen (Spieler, Creator, Supporter, Admin) vergeben und wieder entfernt werden. Diese Rollen werden aktuell nur auf dem jeweiligen PC gespeichert.
-- Oben rechts gibt es eine Live-Online-Anzeige. Für eine gemeinsame Zahl muss der Präsenz-Server aus `presence-server/` auf einem HTTPS-fähigen Node-Host betrieben werden. Alle Launcher müssen dieselbe Server-Adresse in den Einstellungen verwenden.
+- Oben rechts gibt es eine Live-Online-Anzeige. Für eine gemeinsame Zahl muss der Präsenz-Server aus `server.mjs` auf einem HTTPS-fähigen Node-Host betrieben werden. Alle Launcher müssen dieselbe Server-Adresse in den Einstellungen verwenden.
 - Die Online-Zahl zählt aktive Hypex-Launcher-Installationen mit Heartbeat, nicht Minecraft-Spieler auf Servern.
 
 **Hinweis zur Alpha:** Die kleingeschriebene-j-Regel ist die gewünschte vorläufige Admin-Regel. Vor einem öffentlichen Creator-/Rechtesystem sollte die Berechtigung serverseitig an eine festgelegte Minecraft-UUID gebunden werden; der Präfix allein ist keine sichere dauerhafte Identität. Rollen und Freigaben sind noch nicht cloud-synchronisiert.
@@ -121,3 +121,31 @@ Hinweis: Dieser Quellcode wurde auf Syntax und grundlegende UI-/IPC-Verknüpfung
 - Modrinth-Downloads, installierte Dateien, Entfernen und Öffnen des Instanzordners verwenden damit dieselbe Pfadquelle wie der Launcher.
 - Vorherige Hypex-Moddateien werden bei abweichendem Pfad in den aufgelösten Instanzordner kopiert, ohne vorhandene Dateien zu überschreiben.
 - JavaScript-Syntaxprüfung mit `npm run check` bestanden. Ein echter Windows-Spielstart und das Laden einer Mod müssen noch auf einem Windows-PC getestet werden.
+
+
+## Hypex 0.4.7 – Server-Manager und Replay Studio
+
+- Der lokale Server-Manager kann einen offiziellen Vanilla-Java-Server für eine veröffentlichte Minecraft-Version herunterladen und starten. Java muss auf dem PC installiert sein.
+- Serveroptionen werden in `server.properties` gespeichert. Geänderte Einstellungen werden beim nächsten Serverstart wirksam.
+- Die Minecraft-EULA muss vor dem ersten Start im Launcher ausdrücklich bestätigt werden.
+- Replay Studio nimmt den ausgewählten Bildschirm auf. Der Ringpuffer hält Bildframes vorübergehend im Arbeitsspeicher; Clips und Screenshots werden im Hypex-Datenordner unter `Media` gespeichert.
+- Standard-Keybinds: F8 = Instant Replay, F9 = manuelles Clippen, F10 = Screenshot. Die Tasten sind in Replay Studio änderbar.
+- Die Bildschirmaufnahme speichert aktuell nur das Bild ohne Systemton oder Mikrofonton. Der Bildschirm-Puffer muss nach dem Launcherstart manuell gestartet werden.
+- Die Skin-Vorschau enthält jetzt ein drehbares 3D-Modell. Der Skin-Upload wird weiterhin über die offizielle Minecraft-Profilseite bestätigt.
+- Instanzen, Profile, Serverdateien, Clips und Screenshots liegen außerhalb der Programmdateien und bleiben bei normalen Launcher-Updates erhalten.
+
+## GitHub-Release und Auto-Updater
+
+1. Den Inhalt dieser Source-ZIP in das Repository hochladen und committen.
+2. In `package.json` muss die Version zur Release-Version passen (`0.4.7`).
+3. Unter **Releases → Draft a new release** ein Tag `v0.4.7` erstellen und die Release veröffentlichen.
+4. Der Workflow `Build Hypex Launcher` startet. Er benötigt `contents: write`; `GH_TOKEN` wird aus `secrets.GITHUB_TOKEN` gesetzt.
+5. Nach erfolgreichem Workflow müssen der Windows-Installer und die von electron-builder erzeugten Update-Dateien (`latest.yml`, `.blockmap` und Setup-Datei) im Release sichtbar sein.
+6. Erst danach kann eine installierte ältere Hypex-Version das Update beim nächsten Start erkennen.
+
+Ein grüner `Build`-Workflow auf `main` erzeugt nur ein Test-Artefakt. Er veröffentlicht nicht automatisch ein Update-Release.
+
+
+## Hinweis zum Funktionsumfang von 0.4.7
+
+Der Server-Manager dieser Version startet offizielle **Vanilla-Java-Server**. Fabric-/Paper-Serverinstallationen und mehrere parallel verwaltete Server sind noch nicht enthalten. Die Replay-Aufnahme speichert das ausgewählte Bildschirmbild ohne Ton und muss nach dem Launcherstart manuell aktiviert werden. Der Texture-Pack-Katalog bleibt in dieser Version eine begrenzte Vorlagenauswahl; ein vollständiger, für jede Minecraft-Version automatisch aus dem Spielarchiv erzeugter Katalog mit 3D-Blockvorschau ist noch nicht enthalten.

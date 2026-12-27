@@ -19,3 +19,6 @@ Deploy this folder to a public Node.js host with HTTPS. Configure the launcher w
 Endpoints: `GET /health`, `POST /heartbeat` with `{ "clientId": "<random UUID>" }`, `POST /goodbye`, and `GET /stats`. Installations are counted as online while a heartbeat was seen within the last 75 seconds. The client sends a heartbeat every 25 seconds.
 
 This starter service is intentionally simple. Before a large public launch, add host-level rate limiting and monitoring. The online count is an estimate of active launcher installations, not a count of players currently inside Minecraft.
+
+
+Für die deutsche Update- und GitHub-Anleitung siehe [`UPLOAD_TO_GITHUB_DE.md`](UPLOAD_TO_GITHUB_DE.md) und [`README_DE.md`](README_DE.md). Diese Source-Version ist 0.4.7.
