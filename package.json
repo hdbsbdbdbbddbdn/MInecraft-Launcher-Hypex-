@@ -8,7 +8,7 @@
   "main": "electron/main.js",
   "scripts": {
     "dev": "electron .",
-    "check": "node --check electron/main.js && node --check electron/preload.cjs && node --check src/renderer.js && node --check server.mjs",
+    "check": "node --check electron/main.js && node --check electron/preload.cjs && node --check src/renderer.js && node --check server.mjs && node scripts/check-project.mjs",
     "dist": "electron-builder --win nsis",
     "release": "electron-builder --win nsis --publish always",
     "presence:dev": "node server.mjs"
