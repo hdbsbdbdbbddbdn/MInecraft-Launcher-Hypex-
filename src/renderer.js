@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-let appState = { profiles: [], settings: {}, account: null, versions: [], latest: null, appVersion: '0.4.3', presenceUrl: '' };
+let appState = { profiles: [], settings: {}, account: null, versions: [], latest: null, appVersion: '1.0.0', presenceUrl: '' };
 let presenceState = { configured: false, connected: false, onlineCount: null, message: 'Nicht verbunden' };
 let toastTimer;
 
@@ -28,6 +28,35 @@ function applyTheme() {
   document.documentElement.dataset.theme = appState.settings.theme || 'dark';
   const input = document.querySelector(`input[name="theme"][value="${appState.settings.theme || 'dark'}"]`);
   if (input) input.checked = true;
+}
+
+const languageText = {
+  de: {},
+  en: {
+    'Übersicht':'Overview','Instanzen':'Instances','Skin-Studio':'Skin Studio','Server-Manager':'Server Manager','Replay Studio':'Replay Studio','Texture Pack Studio':'Texture Pack Studio','Einstellungen':'Settings',
+    'Guten Tag, Spieler.':'Hello, player.','Installieren & Spielen':'Install & Play','Spiel stoppen':'Stop Game','Instanzen verwalten':'Manage Instances','Alle Instanzen':'All Instances','Instanz auswählen':'Select instance','Arbeitsspeicher':'Memory','RAM-Limit':'RAM limit','Sprache':'Language','Anzeigesprache':'Display language','Wähle die Sprache der Launcher-Oberfläche.':'Choose the language of the launcher interface.','Design & Theme':'Appearance & Theme','Wähle das Erscheinungsbild deines Launchers.':'Choose your launcher appearance.','Microsoft-Konto':'Microsoft Account','Mit Microsoft anmelden':'Sign in with Microsoft','Nicht angemeldet':'Not signed in','Server starten':'Start Server','Stoppen':'Stop','Neustarten':'Restart','Videos':'Videos','Screenshots':'Screenshots','Meine Videos':'My Videos','Minecraft starten':'Start Minecraft'
+  },
+  fr: {
+    'Übersicht':'Accueil','Instanzen':'Instances','Skin-Studio':'Atelier de skins','Server-Manager':'Gestionnaire de serveur','Replay Studio':'Studio Replay','Texture Pack Studio':'Atelier de packs de textures','Einstellungen':'Paramètres',
+    'Guten Tag, Spieler.':'Bonjour, joueur.','Installieren & Spielen':'Installer et jouer','Spiel stoppen':'Arrêter le jeu','Instanzen verwalten':'Gérer les instances','Alle Instanzen':'Toutes les instances','Instanz auswählen':'Choisir une instance','Arbeitsspeicher':'Mémoire','RAM-Limit':'Limite de RAM','Sprache':'Langue','Anzeigesprache':'Langue d’affichage','Wähle die Sprache der Launcher-Oberfläche.':'Choisissez la langue de l’interface du launcher.','Design & Theme':'Apparence et thème','Wähle das Erscheinungsbild deines Launchers.':'Choisissez l’apparence de votre launcher.','Microsoft-Konto':'Compte Microsoft','Mit Microsoft anmelden':'Se connecter avec Microsoft','Nicht angemeldet':'Non connecté','Server starten':'Démarrer le serveur','Stoppen':'Arrêter','Neustarten':'Redémarrer','Videos':'Vidéos','Screenshots':'Captures d’écran','Meine Videos':'Mes vidéos','Minecraft starten':'Démarrer Minecraft'
+  }
+};
+function applyLanguage(language = 'de') {
+  const dict = languageText[language] || languageText.de;
+  document.documentElement.lang = language;
+  // Translate exact standalone text nodes, leaving dynamic content and user data intact.
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const raw = node.nodeValue;
+    const trimmed = raw.trim();
+    if (!trimmed || !dict[trimmed]) continue;
+    node.nodeValue = raw.replace(trimmed, dict[trimmed]);
+  }
+  const settingsTitle = $('settingsPageTitle');
+  const settingsDescription = $('settingsPageDescription');
+  if (settingsTitle) settingsTitle.textContent = language === 'en' ? 'Settings' : language === 'fr' ? 'Paramètres' : 'Einstellungen';
+  if (settingsDescription) settingsDescription.textContent = language === 'en' ? 'Adjust Hypex to your PC and your style.' : language === 'fr' ? 'Adaptez Hypex à votre PC et à votre style.' : 'Stimme Hypex auf deinen PC und deinen Stil ab.';
 }
 
 function isAdminUser() {
@@ -157,10 +186,13 @@ function showPage(name) {
     profiles: ['WORKSPACE / INSTANZEN', 'Deine Minecraft-Instanzen'],
     skin: ['WORKSPACE / SKIN-STUDIO', 'Skin-Studio'],
     server: ['HYPEX / SERVER-MANAGER', 'Server-Manager'],
+    clips: ['HYPEX / REPLAY-STUDIO', 'Clips & Screenshots'],
     textures: ['WORKSPACE / TEXTURE PACK STUDIO', 'Texture Pack Studio'],
     admin: ['HYPEX / ADMIN-CENTER', 'Admin-Center'],
     settings: ['WORKSPACE / EINSTELLUNGEN', 'Einstellungen']
   };
+  if (name === 'clips') { refreshCaptureSources().catch(() => {}); refreshMediaLibrary().catch(() => {}); }
+  if (name === 'server') { loadServerSettings().catch(() => {}); }
   if (name === 'instance') {
     const profile = selectedProfile();
     $('breadcrumb').textContent = `INSTANZ / ${profile.name.toUpperCase()}`;
@@ -296,12 +328,35 @@ async function deleteProfile(id) {
 async function saveSettings() {
   const theme = document.querySelector('input[name="theme"]:checked')?.value || 'dark';
   const ramGb = Number($('ramSelect').value);
+  const language = $('languageSelect')?.value || appState.settings.language || 'de';
   try {
-    appState.settings = await window.hypex.saveSettings({ theme, ramGb });
+    appState.settings = await window.hypex.saveSettings({ theme, ramGb, language });
+    applyLanguage(language);
     applyTheme();
     renderProfileOptions();
     toast('Einstellungen gespeichert.');
   } catch (error) { toast(error.message, true); }
+}
+
+async function stopMinecraftFromUi() {
+  const buttons = [$('stopGameButton'), $('instanceStopGameButton')].filter(Boolean);
+  buttons.forEach((button) => { button.disabled = true; });
+  try {
+    await window.hypex.stopMinecraft();
+    toast('Minecraft wird beendet …');
+  } catch (error) {
+    toast(error.message || 'Minecraft konnte nicht beendet werden.', true);
+  } finally {
+    // The closed event below also updates the controls; re-enable briefly if stop failed.
+    if (runningGameUi) buttons.forEach((button) => { button.disabled = false; });
+  }
+}
+let runningGameUi = false;
+function setGameRunningUi(running) {
+  runningGameUi = running;
+  [$('stopGameButton'), $('instanceStopGameButton')].filter(Boolean).forEach((button) => { button.disabled = !running; });
+  if ($('playButton')) $('playButton').disabled = running;
+  if ($('instanceLaunchButton')) $('instanceLaunchButton').disabled = running;
 }
 
 async function startMinecraft(profileId = null) {
@@ -309,12 +364,15 @@ async function startMinecraft(profileId = null) {
   const profile = appState.profiles.find((item) => item.id === profileId) || selectedProfile();
   if (!profile) return toast('Bitte erst eine Instanz erstellen.', true);
   $('launchOverlay').hidden = false;
+  setGameRunningUi(true);
   $('launchMessage').textContent = `${profile.name} wird vorbereitet …`;
   $('launchProgress').style.width = '0%';
   $('launchHint').textContent = 'Beim ersten Start lädt Hypex Minecraft, Java und Fabric herunter.';
   try {
     await window.hypex.launch(profile.id);
+    setGameRunningUi(true);
   } catch (error) {
+    setGameRunningUi(false);
     $('launchMessage').textContent = 'Start fehlgeschlagen';
     $('launchHint').textContent = error.message || 'Unbekannter Fehler';
     toast(error.message || 'Minecraft konnte nicht gestartet werden.', true);
@@ -335,12 +393,16 @@ async function searchContent() {
       $('modResults').innerHTML = `<div class="empty-state">Keine passenden ${contentTypeLabel(type)} gefunden. Prüfe Schreibweise oder Minecraft-Version.</div>`;
       return;
     }
-    $('modResults').innerHTML = results.map((item) => `
-      <article class="mod-card">
+    const installedFiles = await window.hypex.listContent(profile.id, type);
+    const installedProjects = new Set(installedFiles.flatMap((file) => file.projectIds || []));
+    $('modResults').innerHTML = results.map((item) => {
+      const installed = installedProjects.has(item.projectId) || installedFiles.some((file) => file.filename.toLowerCase().includes(String(item.slug || '').toLowerCase()) && item.slug);
+      return `<article class="mod-card ${installed ? 'mod-card-installed' : ''}">
         ${item.iconUrl ? `<img class="mod-icon" src="${escapeHtml(item.iconUrl)}" alt="" />` : '<div class="mod-icon mod-icon-placeholder">▧</div>'}
         <div class="mod-copy"><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.description)}</p><div class="mod-meta">${escapeHtml(item.author)} · ${Number(item.downloads || 0).toLocaleString('de-DE')} Downloads</div></div>
-        <button class="small-action" data-install-content="${escapeHtml(item.projectId)}">Hinzufügen</button>
-      </article>`).join('');
+        ${installed ? '<span class="installed-status">Hinzugefügt ✓</span>' : `<button class="small-action" data-install-content="${escapeHtml(item.projectId)}">Hinzufügen</button>`}
+      </article>`;
+    }).join('');
   } catch (error) {
     $('modResults').innerHTML = `<div class="empty-state">Modrinth-Suche fehlgeschlagen: ${escapeHtml(error.message)}</div>`;
   }
@@ -418,7 +480,55 @@ function drawSkinCanvases() {
     const temp = document.createElement('canvas'); temp.width = 64; temp.height = 64;
     temp.getContext('2d').putImageData(skinImageData, 0, 0);
     pctx.drawImage(temp, 0, 0, preview.width, preview.height);
+    renderSkin3d(temp.toDataURL('image/png'));
+  } else {
+    renderSkin3d('');
   }
+}
+function renderSkin3d(dataUrl) {
+  const model = $('skin3dModel');
+  if (!model) return;
+  if (!model.dataset.built) {
+    const scale = 8;
+    const cubeDefs = [
+      {name:'head',w:8,h:8,d:8,x:8,y:0,uv:{front:[8,8,8,8],back:[24,8,8,8],right:[0,8,8,8],left:[16,8,8,8],top:[8,0,8,8],bottom:[16,0,8,8]}},
+      {name:'body',w:8,h:12,d:4,x:8,y:8,uv:{front:[20,20,8,12],back:[32,20,8,12],right:[16,20,4,12],left:[28,20,4,12],top:[20,16,8,4],bottom:[28,16,8,4]}},
+      {name:'right-arm',w:4,h:12,d:4,x:16,y:8,uv:{front:[44,20,4,12],back:[52,20,4,12],right:[40,20,4,12],left:[48,20,4,12],top:[44,16,4,4],bottom:[48,16,4,4]}},
+      {name:'left-arm',w:4,h:12,d:4,x:4,y:8,uv:{front:[36,52,4,12],back:[44,52,4,12],right:[32,52,4,12],left:[40,52,4,12],top:[36,48,4,4],bottom:[40,48,4,4]}},
+      {name:'right-leg',w:4,h:12,d:4,x:12,y:20,uv:{front:[4,20,4,12],back:[12,20,4,12],right:[0,20,4,12],left:[8,20,4,12],top:[4,16,4,4],bottom:[8,16,4,4]}},
+      {name:'left-leg',w:4,h:12,d:4,x:8,y:20,uv:{front:[20,52,4,12],back:[28,52,4,12],right:[16,52,4,12],left:[24,52,4,12],top:[20,48,4,4],bottom:[24,48,4,4]}}
+    ];
+    const faces = [
+      ['front',(w,h,d)=>[w*scale,h*scale,`translate(-50%,-50%) translateZ(${d*scale/2}px)`]],
+      ['back',(w,h,d)=>[w*scale,h*scale,`translate(-50%,-50%) rotateY(180deg) translateZ(${d*scale/2}px)`]],
+      ['right',(w,h,d)=>[d*scale,h*scale,`translate(-50%,-50%) rotateY(90deg) translateZ(${w*scale/2}px)`]],
+      ['left',(w,h,d)=>[d*scale,h*scale,`translate(-50%,-50%) rotateY(-90deg) translateZ(${w*scale/2}px)`]],
+      ['top',(w,h,d)=>[w*scale,d*scale,`translate(-50%,-50%) rotateX(90deg) translateZ(${h*scale/2}px)`]],
+      ['bottom',(w,h,d)=>[w*scale,d*scale,`translate(-50%,-50%) rotateX(-90deg) translateZ(${h*scale/2}px)`]]
+    ];
+    for (const part of cubeDefs) {
+      const cube = document.createElement('div'); cube.className = `skin-cube skin-cube-${part.name}`;
+      cube.style.width = `${part.w*scale}px`; cube.style.height = `${part.h*scale}px`;
+      cube.style.left = `${(12-part.w/2+part.x-8)*scale}px`; cube.style.top = `${part.y*scale}px`;
+      for (const [faceName, dimensions] of faces) {
+        const face = document.createElement('div'); face.className = `skin-cube-face ${faceName}`;
+        const [width,height,transform] = dimensions(part.w,part.h,part.d);
+        face.style.width = `${width}px`; face.style.height = `${height}px`; face.style.transform = transform;
+        const uv = part.uv[faceName];
+        face.dataset.uv = `${uv[0]},${uv[1]},${uv[2]},${uv[3]}`;
+        cube.appendChild(face);
+      }
+      model.appendChild(cube);
+    }
+    model.dataset.built = 'true';
+  }
+  model.querySelectorAll('.skin-cube-face').forEach((face) => {
+    face.style.backgroundImage = dataUrl ? `url("${dataUrl}")` : 'none';
+    face.style.backgroundSize = '512px 512px';
+    const [x,y] = face.dataset.uv.split(',').map(Number);
+    face.style.backgroundPosition = `${-x*8}px ${-y*8}px`;
+    face.style.imageRendering = 'pixelated';
+  });
 }
 function setSkinFromImage(image, label='Eigener Skin') {
   const temp = document.createElement('canvas'); temp.width = 64; temp.height = 64;
@@ -762,7 +872,297 @@ async function loadTexturePack() {
   }
 }
 
+
+
+// ---------- Server-Manager ----------
+function appendServerConsole(message) {
+  const box = $('serverConsole');
+  if (!box) return;
+  const line = document.createElement('p');
+  line.textContent = String(message || '').slice(0, 1500);
+  box.appendChild(line);
+  while (box.children.length > 180) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+function readServerForm() {
+  return {
+    name: $('serverNameInput').value,
+    version: $('serverVersionInput').value,
+    port: Number($('serverPortInput').value),
+    maxPlayers: Number($('serverPlayersInput').value),
+    gamemode: $('serverModeInput').value,
+    difficulty: $('serverDifficultyInput').value,
+    viewDistance: Number($('serverViewDistanceInput').value),
+    ramGb: Number($('serverRamInput').value),
+    motd: $('serverMotdInput').value,
+    pvp: $('serverPvpInput').checked,
+    whitelist: $('serverWhitelistInput').checked,
+    onlineMode: $('serverOnlineModeInput').checked,
+    commandBlocks: $('serverCommandBlocksInput').checked,
+    eulaAccepted: $('serverEulaInput').checked
+  };
+}
+function fillServerForm(config) {
+  $('serverNameInput').value = config.name;
+  $('serverVersionInput').value = config.version;
+  $('serverPortInput').value = config.port;
+  $('serverPlayersInput').value = config.maxPlayers;
+  $('serverModeInput').value = config.gamemode;
+  $('serverDifficultyInput').value = config.difficulty;
+  $('serverViewDistanceInput').value = config.viewDistance;
+  $('serverRamInput').value = String(config.ramGb);
+  $('serverMotdInput').value = config.motd;
+  $('serverPvpInput').checked = Boolean(config.pvp);
+  $('serverWhitelistInput').checked = Boolean(config.whitelist);
+  $('serverOnlineModeInput').checked = Boolean(config.onlineMode);
+  $('serverCommandBlocksInput').checked = Boolean(config.commandBlocks);
+  $('serverEulaInput').checked = Boolean(config.eulaAccepted);
+  updateServerMetrics(config);
+}
+function updateServerMetrics(config) {
+  $('serverDisplayName').textContent = config.name || 'Hypex SMP';
+  $('serverDisplayVersion').textContent = `Minecraft Java · ${config.version || 'latest'} · Vanilla`;
+  $('serverMetricPlayers').textContent = String(config.maxPlayers || 20);
+  $('serverMetricRam').textContent = `${config.ramGb || 4} GB`;
+  $('serverMetricPort').textContent = String(config.port || 25565);
+}
+function setServerRunning(running, state = '') {
+  $('serverStartButton').disabled = running || state === 'starting';
+  $('serverStopButton').disabled = !running;
+  $('serverRestartButton').disabled = !running;
+  const badge = $('serverStatusBadge');
+  badge.innerHTML = `<i class="tiny-dot ${running ? 'green' : ''}"></i>${running ? 'Online / Startet' : 'Offline'}`;
+}
+async function loadServerSettings() {
+  const config = await window.hypex.getServerConfig();
+  fillServerForm(config);
+  const status = await window.hypex.getServerStatus();
+  setServerRunning(status.running);
+}
+async function saveServerSettings() {
+  const config = await window.hypex.saveServerConfig(readServerForm());
+  fillServerForm(config);
+  toast('Server-Einstellungen gespeichert. Änderungen gelten beim nächsten Start.');
+  return config;
+}
+async function startServerFromUi() {
+  try {
+    await saveServerSettings();
+    appendServerConsole('[HYPEX] Server wird gestartet …');
+    setServerRunning(false, 'starting');
+    await window.hypex.startServer();
+  } catch (error) {
+    setServerRunning(false);
+    appendServerConsole(`[FEHLER] ${error.message}`);
+    toast(error.message || 'Server konnte nicht gestartet werden.', true);
+  }
+}
+async function stopServerFromUi(restart = false) {
+  try {
+    if (restart) { await saveServerSettings(); await window.hypex.restartServer(); }
+    else await window.hypex.stopServer();
+  } catch (error) { appendServerConsole(`[FEHLER] ${error.message}`); toast(error.message, true); }
+}
+async function sendServerCommand() {
+  const input = $('serverCommandInput');
+  const command = input.value.trim();
+  if (!command) return;
+  try { await window.hypex.sendServerCommand(command); appendServerConsole(`> ${command}`); input.value = ''; }
+  catch (error) { toast(error.message, true); }
+}
+
+// ---------- Replay Studio: Bildschirm-Puffer, Clips und Screenshots ----------
+let replayState = { stream: null, video: null, canvas: null, context: null, interval: null, frames: [], frameBusy: false, manualStart: null, encoding: false, settings: { durationSeconds: 10, instantKey: 'F8', manualKey: 'F9', screenshotKey: 'F10' } };
+let activeMediaFilter = 'Videos';
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+function setCaptureUi(active) {
+  $('startCaptureButton').disabled = active;
+  $('stopCaptureButton').disabled = !active;
+  $('instantClipButton').disabled = !active;
+  $('manualClipButton').disabled = !active;
+  $('takeScreenshotButton').disabled = !active;
+  $('captureStatus').innerHTML = `<i class="tiny-dot ${active ? 'green' : ''}"></i>${active ? ' Replay-Puffer aktiv' : ' Nicht aktiv'}`;
+}
+async function refreshCaptureSources() {
+  const select = $('captureScreenSelect');
+  if (!select) return;
+  const previous = select.value;
+  const sources = await window.hypex.getMediaSources();
+  select.innerHTML = '';
+  if (!sources.length) { select.innerHTML = '<option value="">Kein Bildschirm gefunden</option>'; return; }
+  for (const source of sources) {
+    const option = document.createElement('option'); option.value = source.id; option.textContent = source.name; select.appendChild(option);
+  }
+  if (sources.some((source) => source.id === previous)) select.value = previous;
+}
+async function startReplayBuffer() {
+  if (replayState.stream) return;
+  const sourceId = $('captureScreenSelect').value;
+  if (!sourceId) return toast('Bitte wähle zuerst einen Bildschirm aus.', true);
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: sourceId, maxWidth: 1280, maxHeight: 720, maxFrameRate: 15 } }
+    });
+    const video = document.createElement('video');
+    video.autoplay = true; video.muted = true; video.playsInline = true; video.srcObject = stream;
+    await video.play();
+    await new Promise((resolve) => { if (video.videoWidth) resolve(); else video.addEventListener('loadedmetadata', resolve, { once: true }); });
+    const scale = Math.min(1, 1280 / video.videoWidth, 720 / video.videoHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(2, Math.floor(video.videoWidth * scale));
+    canvas.height = Math.max(2, Math.floor(video.videoHeight * scale));
+    replayState.stream = stream; replayState.video = video; replayState.canvas = canvas; replayState.context = canvas.getContext('2d'); replayState.frames = [];
+    replayState.interval = setInterval(() => {
+      if (replayState.frameBusy || !replayState.video || replayState.video.readyState < 2) return;
+      replayState.frameBusy = true;
+      try {
+        replayState.context.drawImage(replayState.video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const now = Date.now(); replayState.frames.push({ time: now, blob });
+            const cutoff = now - 125_000;
+            replayState.frames = replayState.frames.filter((frame) => frame.time >= cutoff);
+          }
+          replayState.frameBusy = false;
+        }, 'image/jpeg', 0.62);
+      } catch { replayState.frameBusy = false; }
+    }, 100);
+    try { await window.hypex.setMediaShortcutsEnabled(true); } catch (error) { appendServerConsole?.(error.message); toast(error.message, true); }
+    setCaptureUi(true);
+    $('captureHelp').textContent = 'Puffer läuft mit ca. 10 Bildern pro Sekunde. F8 speichert die letzten Sekunden, F9 startet/stoppt eine manuelle Aufnahme, F10 speichert einen Screenshot.';
+    toast('Replay-Puffer gestartet. Minecraft kann jetzt im Vordergrund laufen.');
+  } catch (error) {
+    stopReplayBuffer();
+    toast(`Bildschirmaufnahme konnte nicht starten: ${error.message}`, true);
+  }
+}
+function stopReplayBuffer() {
+  window.hypex?.setMediaShortcutsEnabled(false).catch(() => {});
+  if (replayState.interval) clearInterval(replayState.interval);
+  replayState.interval = null;
+  if (replayState.stream) replayState.stream.getTracks().forEach((track) => track.stop());
+  if (replayState.video) { replayState.video.pause(); replayState.video.srcObject = null; }
+  replayState.stream = null; replayState.video = null; replayState.canvas = null; replayState.context = null; replayState.frames = []; replayState.manualStart = null;
+  setCaptureUi(false);
+}
+async function encodeAndSaveFrames(frames, title = 'Clip') {
+  if (replayState.encoding) return toast('Eine Aufnahme wird gerade gespeichert.', true);
+  if (!frames.length) return toast('Noch keine Bilddaten im Replay-Puffer.', true);
+  replayState.encoding = true;
+  try {
+    const width = replayState.canvas.width, height = replayState.canvas.height;
+    const output = document.createElement('canvas'); output.width = width; output.height = height;
+    const ctx = output.getContext('2d');
+    if (!output.captureStream || !window.MediaRecorder) throw new Error('Dein Electron-Browser unterstützt die Videoaufzeichnung nicht.');
+    const stream = output.captureStream(10);
+    const mimeType = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find((type) => MediaRecorder.isTypeSupported(type)) || '';
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const chunks = [];
+    recorder.ondataavailable = (event) => { if (event.data?.size) chunks.push(event.data); };
+    const complete = new Promise((resolve, reject) => { recorder.onstop = resolve; recorder.onerror = (event) => reject(event.error || new Error('Video konnte nicht erstellt werden.')); });
+    recorder.start();
+    for (const frame of frames) {
+      const bitmap = await createImageBitmap(frame.blob);
+      ctx.drawImage(bitmap, 0, 0, width, height); bitmap.close?.();
+      await wait(100);
+    }
+    recorder.stop();
+    await complete;
+    stream.getTracks().forEach((track) => track.stop());
+    const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+    if (!blob.size) throw new Error('Die Videodatei ist leer.');
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const saved = await window.hypex.saveMedia(bytes, 'Videos');
+    toast(`${title} gespeichert: ${saved.name}`);
+    await refreshMediaLibrary();
+  } catch (error) { toast(error.message || 'Clip konnte nicht gespeichert werden.', true); }
+  finally { replayState.encoding = false; }
+}
+async function saveInstantReplay() {
+  const cutoff = Date.now() - replayState.settings.durationSeconds * 1000;
+  const frames = replayState.frames.filter((frame) => frame.time >= cutoff);
+  if (frames.length < 3) return toast('Der Replay-Puffer enthält noch nicht genug Sekunden.', true);
+  await encodeAndSaveFrames(frames, 'Replay-Clip');
+}
+async function toggleManualClip() {
+  if (!replayState.stream) return toast('Starte zuerst den Replay-Puffer.', true);
+  if (!replayState.manualStart) {
+    replayState.manualStart = Date.now();
+    $('manualClipButton').textContent = '■ Aufnahme beenden & speichern';
+    toast('Manuelles Clippen läuft. Drücke die Taste erneut zum Speichern.');
+    return;
+  }
+  const started = replayState.manualStart; replayState.manualStart = null;
+  $('manualClipButton').textContent = 'Manuelles Clippen starten';
+  const frames = replayState.frames.filter((frame) => frame.time >= started);
+  await encodeAndSaveFrames(frames, 'Manueller-Clip');
+}
+async function takeReplayScreenshot() {
+  if (!replayState.stream || !replayState.canvas) return toast('Starte zuerst den Replay-Puffer.', true);
+  replayState.context.drawImage(replayState.video, 0, 0, replayState.canvas.width, replayState.canvas.height);
+  const blob = await new Promise((resolve) => replayState.canvas.toBlob(resolve, 'image/png'));
+  if (!blob) return toast('Screenshot konnte nicht erstellt werden.', true);
+  const saved = await window.hypex.saveMedia(new Uint8Array(await blob.arrayBuffer()), 'Screenshots');
+  toast(`Screenshot gespeichert: ${saved.name}`);
+  await refreshMediaLibrary();
+}
+async function loadClipSettings() {
+  replayState.settings = await window.hypex.getMediaSettings();
+  $('clipDurationSelect').value = String(replayState.settings.durationSeconds);
+  $('instantKeyInput').value = replayState.settings.instantKey;
+  $('manualKeyInput').value = replayState.settings.manualKey;
+  $('screenshotKeyInput').value = replayState.settings.screenshotKey;
+}
+async function saveClipSettings() {
+  try {
+    replayState.settings = await window.hypex.saveMediaSettings({
+      durationSeconds: Number($('clipDurationSelect').value),
+      instantKey: $('instantKeyInput').value,
+      manualKey: $('manualKeyInput').value,
+      screenshotKey: $('screenshotKeyInput').value
+    });
+    toast('Replay-Keybinds gespeichert.');
+  } catch (error) { toast(error.message, true); }
+}
+function formatMediaSize(bytes) { return bytes < 1024*1024 ? `${(bytes/1024).toFixed(0)} KB` : `${(bytes/(1024*1024)).toFixed(1)} MB`; }
+async function refreshMediaLibrary() {
+  const grid = $('mediaLibraryGrid'); if (!grid) return;
+  const items = await window.hypex.listMedia(activeMediaFilter);
+  document.querySelectorAll('[data-media-filter]').forEach((button) => button.classList.toggle('active', button.dataset.mediaFilter === activeMediaFilter));
+  if (!items.length) { grid.innerHTML = `<div class="empty-state">Noch keine ${activeMediaFilter === 'Videos' ? 'Clips' : 'Screenshots'} gespeichert.</div>`; return; }
+  grid.innerHTML = items.map((item) => `<article class="media-card">${item.category === 'Videos' ? `<video controls preload="metadata" src="${escapeHtml(item.url)}"></video>` : `<img src="${escapeHtml(item.url)}" alt="Screenshot"/>`}<div class="media-card-info"><strong title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</strong><small>${formatMediaSize(item.size)}</small></div><div class="media-card-actions"><button class="small-action" data-open-media="${escapeHtml(item.name)}">Öffnen</button><button class="small-action danger" data-delete-media="${escapeHtml(item.name)}">Löschen</button></div></article>`).join('');
+}
+async function handleReplayShortcut(action) {
+  if (!replayState.stream) { toast('Starte zuerst den Replay-Puffer im Replay Studio.', true); return; }
+  if (action === 'instant') await saveInstantReplay();
+  if (action === 'manual') await toggleManualClip();
+  if (action === 'screenshot') await takeReplayScreenshot();
+}
+
 function bindEvents() {
+  $('serverSaveButton').addEventListener('click', () => saveServerSettings().catch((error) => toast(error.message, true)));
+  $('serverStartButton').addEventListener('click', startServerFromUi);
+  $('serverStopButton').addEventListener('click', () => stopServerFromUi(false));
+  $('serverRestartButton').addEventListener('click', () => stopServerFromUi(true));
+  $('serverOpenFolderButton').addEventListener('click', async () => { try { await window.hypex.openServerFolder(); } catch (error) { toast(error.message, true); } });
+  $('serverSendCommandButton').addEventListener('click', sendServerCommand);
+  $('serverCommandInput').addEventListener('keydown', (event) => { if (event.key === 'Enter') sendServerCommand(); });
+  $('startCaptureButton').addEventListener('click', startReplayBuffer);
+  $('stopCaptureButton').addEventListener('click', stopReplayBuffer);
+  $('refreshScreensButton').addEventListener('click', () => refreshCaptureSources().catch((error) => toast(error.message, true)));
+  $('instantClipButton').addEventListener('click', saveInstantReplay);
+  $('manualClipButton').addEventListener('click', toggleManualClip);
+  $('takeScreenshotButton').addEventListener('click', takeReplayScreenshot);
+  $('saveClipSettingsButton').addEventListener('click', saveClipSettings);
+  $('refreshMediaButton').addEventListener('click', () => refreshMediaLibrary().catch((error) => toast(error.message, true)));
+  document.querySelectorAll('[data-media-filter]').forEach((button) => button.addEventListener('click', async () => { activeMediaFilter = button.dataset.mediaFilter; await refreshMediaLibrary(); }));
+  $('mediaLibraryGrid').addEventListener('click', async (event) => {
+    const del = event.target.closest('[data-delete-media]'); const open = event.target.closest('[data-open-media]');
+    const name = del?.dataset.deleteMedia || open?.dataset.openMedia; if (!name) return;
+    try { if (del) { if (!confirm(`„${name}“ wirklich löschen?`)) return; await window.hypex.deleteMedia(name, activeMediaFilter); await refreshMediaLibrary(); toast('Datei gelöscht.'); } else await window.hypex.openMedia(name, activeMediaFilter); }
+    catch (error) { toast(error.message, true); }
+  });
   $('newTextureButton').addEventListener('click', () => newTextureImage(16, 16));
   renderTextureCatalog();
   $('textureCatalogSearch')?.addEventListener('input', (event) => renderTextureCatalog(event.target.value));
@@ -815,6 +1215,13 @@ function bindEvents() {
   skinEditor.addEventListener('pointermove', (event) => { if (skinPainting) paintSkinAt(event); });
   skinEditor.addEventListener('pointerup', () => { skinPainting=false; });
   skinEditor.addEventListener('pointercancel', () => { skinPainting=false; });
+  const skin3dStage = $('skin3dPreview');
+  let skinDrag = null, skinRotation = { x: -8, y: -28 };
+  skin3dStage.addEventListener('pointerdown', (event) => { skinDrag = { x: event.clientX, y: event.clientY, rotation: { ...skinRotation } }; skin3dStage.setPointerCapture?.(event.pointerId); });
+  skin3dStage.addEventListener('pointermove', (event) => { if (!skinDrag) return; skinRotation.y = skinDrag.rotation.y + (event.clientX - skinDrag.x) * 0.7; skinRotation.x = Math.max(-35, Math.min(35, skinDrag.rotation.x - (event.clientY - skinDrag.y) * 0.45)); $('skin3dModel').style.transform = `rotateX(${skinRotation.x}deg) rotateY(${skinRotation.y}deg)`; });
+  skin3dStage.addEventListener('pointerup', () => { skinDrag = null; });
+  skin3dStage.addEventListener('pointercancel', () => { skinDrag = null; });
+  $('serverEulaLink').addEventListener('click', (event) => { event.preventDefault(); window.hypex.openExternal('https://www.minecraft.net/eula').catch((error) => toast(error.message, true)); });
   document.querySelectorAll('.nav-item').forEach((button) => button.addEventListener('click', () => showPage(button.dataset.page)));
   document.querySelectorAll('[data-open-page]').forEach((button) => button.addEventListener('click', () => showPage(button.dataset.openPage)));
   $('accountButton').addEventListener('click', accountButtonAction);
@@ -832,6 +1239,9 @@ function bindEvents() {
     }
   });
   $('playButton').addEventListener('click', startMinecraft);
+  $('stopGameButton').addEventListener('click', stopMinecraftFromUi);
+  $('instanceStopGameButton').addEventListener('click', stopMinecraftFromUi);
+  $('languageSelect').addEventListener('change', saveSettings);
   $('manageButton').addEventListener('click', () => showPage('profiles'));
   $('createProfileButton').addEventListener('click', createProfile);
   $('homeProfileSelect').addEventListener('change', (event) => selectProfile(event.target.value));
@@ -877,6 +1287,9 @@ function bindEvents() {
   });
 
   window.hypex.onLaunchEvent((event) => {
+    if (event.type === 'clip-shortcut') handleReplayShortcut(event.message).catch((error) => toast(error.message, true));
+    if (event.type === 'server-log') appendServerConsole(event.message);
+    if (event.type === 'server-state') setServerRunning(event.message === 'online', event.message);
     if (event.type === 'presence-status' && event.presence) { presenceState = event.presence; renderPresence(); }
     if (event.type === 'progress' && event.percent !== null) $('launchProgress').style.width = `${event.percent}%`;
     if (event.type === 'status' || event.type === 'progress') {
@@ -884,11 +1297,13 @@ function bindEvents() {
       $('launchHint').textContent = event.percent === undefined || event.percent === null ? 'Hypex bereitet deine Minecraft-Installation vor.' : `${event.percent}% heruntergeladen`;
     }
     if (event.type === 'closed') {
+      setGameRunningUi(false);
       $('launchMessage').textContent = 'Minecraft beendet';
       $('launchHint').textContent = event.message;
       $('launchProgress').style.width = '100%';
     }
     if (event.type === 'error') {
+      if (!runningGameUi) setGameRunningUi(false);
       $('launchMessage').textContent = 'Minecraft konnte nicht starten';
       $('launchHint').textContent = event.message;
       toast(event.message, true);
@@ -911,12 +1326,18 @@ async function boot() {
     presenceState = await window.hypex.getPresenceStatus();
     renderPresence();
     $('ramSelect').value = String(appState.settings.ramGb || 4);
-    $('appVersionLabel').textContent = `HYPEX · BUILD ${appState.appVersion || '0.4.3'}`;
+    $('languageSelect').value = appState.settings.language || 'de';
+    applyLanguage(appState.settings.language || 'de');
+    $('appVersionLabel').textContent = `HYPEX · BUILD ${appState.appVersion || '1.0.0'}`;
     renderProfileOptions();
     renderInstanceHeader();
     await loadTexturePack();
     await loadVersions();
     await refreshInstalledContent();
+    await loadServerSettings();
+    await loadClipSettings();
+    await refreshCaptureSources();
+    await refreshMediaLibrary();
   } catch (error) {
     toast(`Hypex konnte nicht initialisiert werden: ${error.message}`, true);
   }
@@ -924,8 +1345,3 @@ async function boot() {
 
 boot();
 
-
-// Server-Manager UI prototype: explain that backend integration is still pending.
-for (const id of ['serverStartPrototype','serverStopPrototype','serverRestartPrototype','serverCreatePrototype']) {
-  document.getElementById(id)?.addEventListener('click', () => toast('Server-Manager Vorschau: Die lokale Server-Engine ist noch nicht angeschlossen.', true));
-}
