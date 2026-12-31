@@ -1,24 +1,17 @@
-# Hypex Presence Server
+# Hypex Launcher 1.0.0
 
-This small Node.js service provides the shared launcher online count. It stores only a random installation ID and the last heartbeat time; it does not collect Minecraft usernames.
+Final source baseline for the Hypex Launcher, a Windows x64 Electron application for Minecraft Java and the official Minecraft for Windows app.
 
-## Run locally
+The launcher includes Microsoft sign-in through its launcher library, Vanilla/Fabric instances, Modrinth content management, Skin Studio, a 2D Texture Pack Studio, a local Vanilla Java server manager, Replay Studio, Bedrock app launching, and GitHub-release auto-updates.
 
-Requires Node.js 20 or newer. From this folder run:
+See [README_DE.md](README_DE.md) for the full feature list, limitations, requirements, build instructions, and release procedure. Important limitations are documented there: no in-game HUD mod, no complete version-specific 3D texture catalog, no Fabric/Paper server management, and no social chat/voice backend.
+
+## Development
 
 ```bash
-node server.mjs
+npm install
+npm run check
+npm run dev
 ```
 
-The service listens on port `8787`. Set `PORT` on hosting platforms if needed. The launcher can use `http://localhost:8787` for local testing.
-
-## Deploy for all Hypex users
-
-Deploy this folder to a public Node.js host with HTTPS. Configure the launcher with the resulting HTTPS base address, for example `https://presence.example.net`. Every Hypex installation must use the same address.
-
-Endpoints: `GET /health`, `POST /heartbeat` with `{ "clientId": "<random UUID>" }`, `POST /goodbye`, and `GET /stats`. Installations are counted as online while a heartbeat was seen within the last 75 seconds. The client sends a heartbeat every 25 seconds.
-
-This starter service is intentionally simple. Before a large public launch, add host-level rate limiting and monitoring. The online count is an estimate of active launcher installations, not a count of players currently inside Minecraft.
-
-
-Für die deutsche Update- und GitHub-Anleitung siehe [`UPLOAD_TO_GITHUB_DE.md`](UPLOAD_TO_GITHUB_DE.md) und [`README_DE.md`](README_DE.md). Diese Source-Version ist 0.4.7.
+Requires Node.js 22 and Windows for the packaged installer.

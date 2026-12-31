@@ -1,50 +1,34 @@
-# Hypex Launcher 0.4.7 bei GitHub hochladen
+# Hypex Launcher 1.0.0 bei GitHub hochladen
 
-Diese ZIP ist der **Quellcode**, nicht der fertige Windows-Installer.
+Diese ZIP enthält den **Quellcode**, nicht den fertigen Windows-Installer. Verwende weiterhin das bisherige Repository:
+
+`hdbsbdbdbbddbdn/MInecraft-Launcher-Hypex-`
 
 ## A. Projektdateien hochladen
 
-1. Öffne dein Repository `hdbsbdbdbbddbdn/MInecraft-Launcher-Hypex-` auf GitHub.
-2. Entpacke `Hypex-Launcher-v0.4.7-Source.zip` auf deinem PC.
-3. Öffne im entpackten Ordner den Unterordner `MInecraft-Launcher-Hypex--main`.
-4. Lade den Inhalt dieses Ordners in das Stammverzeichnis deines GitHub-Repositories hoch. Dazu gehören auch die Ordner `.github`, `assets`, `electron` und `src`.
-5. Ersetze die gleichnamigen alten Dateien. Die Ordnerstruktur muss im Repository genau so aussehen:
+1. Öffne das Repository auf GitHub.
+2. Entpacke `Hypex-Launcher-v1.0.0-FINAL-Source.zip` auf deinem PC.
+3. Öffne den Ordner `MInecraft-Launcher-Hypex--main`.
+4. Lade den Inhalt dieses Ordners in das Stammverzeichnis des GitHub-Repositories hoch. Wichtig: `electron`, `src`, `assets` und `.github` müssen direkt im Repository liegen.
+5. Ersetze gleichnamige ältere Dateien und committe die Änderungen auf `main`.
+6. Öffne **Actions**. Der Workflow **Build Hypex Launcher** prüft den Code und baut den Windows-Testinstaller.
+7. Wenn der Lauf grün ist, lade unter **Artifacts** das Artefakt `Hypex-Launcher-Windows` herunter.
 
-```text
-.github/workflows/build.yml
-assets/hypex.ico
-assets/hypex.png
-electron/main.js
-electron/preload.cjs
-src/index.html
-src/renderer.js
-src/styles.css
-package.json
-server.mjs
-```
+## B. Version 1.0.0 als Auto-Update veröffentlichen
 
-6. Schreibe als Commit-Nachricht z. B. `Hypex Launcher 0.4.7` und bestätige den Commit auf `main`.
-7. Unter **Actions** startet `Build Hypex Launcher` automatisch. Ein grüner Lauf erzeugt ein Test-Artefakt, veröffentlicht aber noch kein Update.
+1. Öffne im Repository den Bereich **Releases** und klicke **Draft a new release**.
+2. Erstelle das Tag `v1.0.0` auf dem Branch `main`.
+3. Trage als Release-Titel `Hypex Launcher 1.0.0` ein.
+4. Veröffentliche die Release.
+5. Der Workflow startet erneut und veröffentlicht den Windows-Installer und die Update-Metadaten.
+6. Prüfe, dass im Release die Setup-Datei, `latest.yml` und eine passende `.blockmap` erscheinen.
 
-## B. Version 0.4.7 als Auto-Update veröffentlichen
+Ein grüner Workflow nach einem normalen Push erzeugt nur ein Test-Artefakt. Er veröffentlicht kein Auto-Update. Erst der erfolgreiche **Release**-Workflow veröffentlicht die Update-Dateien.
 
-1. Öffne **Releases** und klicke **Draft a new release**.
-2. Erstelle ein neues Tag `v0.4.7` auf dem Branch `main`.
-3. Als Release-Titel `Hypex Launcher 0.4.7` eintragen.
-4. Release veröffentlichen.
-5. Der Workflow läuft erneut und veröffentlicht den Windows-Installer sowie die Update-Metadaten. Im Release sollten u. a. `Hypex-Launcher-Setup-0.4.7-x64.exe`, `latest.yml` und eine `.blockmap`-Datei erscheinen.
-6. Erst wenn diese Dateien im Release vorhanden sind und der Release-Workflow grün ist, kann der Auto-Updater die Version 0.4.7 an installierte Launcher ausliefern.
+## C. Bestehende Daten
 
-Der Workflow verwendet `secrets.GITHUB_TOKEN` mit `contents: write`. Es muss dafür kein persönlicher Token direkt in den Quellcode eingetragen werden.
+Der Installer aktualisiert die Programmdateien. Instanzprofile, Spielstände, lokale Serverdateien, Clips und Screenshots liegen im separaten Hypex-Benutzerdatenordner. Trotzdem empfiehlt sich vor dem ersten Update eine Sicherung wichtiger Welten und Serverdaten.
 
-## C. Hinweis zu bestehenden Daten
+## D. Spätere Änderungen
 
-Der Updater ersetzt Programmdateien. Instanzprofile, Spielstände, lokale Serverdateien, Clips und Screenshots werden in separaten Benutzerordnern gespeichert und sollen deshalb erhalten bleiben. Während des Tests empfiehlt sich trotzdem eine Sicherung wichtiger Welten.
-
-
-## Version 0.4.7 – Spielsteuerung und Sprachen
-
-- In der Übersicht und auf der Instanzseite gibt es jetzt „Spiel stoppen“. Die Funktion versucht, nur den von Hypex gestarteten Minecraft-Prozess anhand des isolierten Spielordners zu beenden.
-- Unter Einstellungen → Sprache kann Deutsch, English oder Français gewählt werden. Die Auswahl wird in den lokalen Launcher-Einstellungen gespeichert.
-- Nach dem Hochladen der Source-Dateien den Commit auf `main` erstellen. Für einen Update-Release den Tag `v0.4.7` veröffentlichen.
-- Vor dem Release muss der Windows-Build in GitHub Actions erfolgreich sein. Den tatsächlichen Stop-Vorgang bitte anschließend auf Windows mit einer gestarteten Minecraft-Instanz testen.
+Für spätere Releases muss die Versionsnummer in `package.json` erhöht werden. Verwende für jede neue Version ein neues Tag, beispielsweise `v1.0.1`. Eine bereits veröffentlichte Versionsnummer darf nicht erneut verwendet werden.

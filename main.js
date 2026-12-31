@@ -14,7 +14,7 @@ const { autoUpdater } = electronUpdater;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_NAME = 'HypexLauncher';
 const MODRINTH_API = 'https://api.modrinth.com/v2';
-const MODRINTH_UA = 'HypexLauncher/0.4.7 (desktop launcher)';
+const MODRINTH_UA = 'HypexLauncher/1.0.0 (desktop launcher)';
 const MAX_UPLOAD_BYTES = 500 * 1024 * 1024;
 let mainWindow;
 let microsoftAccount = null;
@@ -724,7 +724,7 @@ function createWindow() {
     height: 900,
     minWidth: 1050,
     minHeight: 700,
-    backgroundColor: '#0b1020',
+    backgroundColor: '#101114',
     title: 'Hypex Launcher',
     icon: path.join(__dirname, '../assets/hypex.png'),
     autoHideMenuBar: true,

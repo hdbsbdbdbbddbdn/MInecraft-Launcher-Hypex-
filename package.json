@@ -1,14 +1,14 @@
 {
   "name": "hypex-minecraft-launcher",
-  "version": "0.4.7",
-  "description": "Hypex Launcher 0.4.7 mit Server-Manager, Replay Studio, Medienbibliothek und Auto-Updates",
+  "version": "1.0.0",
+  "description": "Hypex Launcher 1.0.0 – stabiler Windows-Launcher mit Instanzen, Modrinth, Skin-/Texture-Studio, lokalem Server-Manager, Replay Studio und Auto-Updates",
   "author": "Hypex",
   "license": "UNLICENSED",
   "type": "module",
   "main": "electron/main.js",
   "scripts": {
     "dev": "electron .",
-    "check": "node --check electron/main.js && node --check electron/preload.cjs && node --check src/renderer.js",
+    "check": "node --check electron/main.js && node --check electron/preload.cjs && node --check src/renderer.js && node --check server.mjs && node scripts/check-project.mjs",
     "dist": "electron-builder --win nsis",
     "release": "electron-builder --win nsis --publish always",
     "presence:dev": "node server.mjs"

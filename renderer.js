@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-let appState = { profiles: [], settings: {}, account: null, versions: [], latest: null, appVersion: '0.4.7', presenceUrl: '' };
+let appState = { profiles: [], settings: {}, account: null, versions: [], latest: null, appVersion: '1.0.0', presenceUrl: '' };
 let presenceState = { configured: false, connected: false, onlineCount: null, message: 'Nicht verbunden' };
 let toastTimer;
 
@@ -1328,7 +1328,7 @@ async function boot() {
     $('ramSelect').value = String(appState.settings.ramGb || 4);
     $('languageSelect').value = appState.settings.language || 'de';
     applyLanguage(appState.settings.language || 'de');
-    $('appVersionLabel').textContent = `HYPEX · BUILD ${appState.appVersion || '0.4.7'}`;
+    $('appVersionLabel').textContent = `HYPEX · BUILD ${appState.appVersion || '1.0.0'}`;
     renderProfileOptions();
     renderInstanceHeader();
     await loadTexturePack();
